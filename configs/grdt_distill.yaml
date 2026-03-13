@@ -1,0 +1,56 @@
+# configs/grdt_distill.yaml
+# ─────────────────────────────────────────────────────────────────
+# Stage 2: Rule-Embedding Distillation (target domain, no labels)
+# ─────────────────────────────────────────────────────────────────
+
+# ── Datasets ──────────────────────────────────────────────────────
+source_dataset:
+  name       : semantickitti
+  root       : /data/SemanticKITTI/dataset/sequences
+  voxel_size : 0.05
+  max_points : 120000
+  return_sp  : true
+
+target_dataset:
+  name       : nuscenes
+  root       : /data/nuScenes
+  version    : v1.0-trainval
+  voxel_size : 0.05
+  max_points : 100000
+  return_sp  : true          # requires offline superpoint preprocessing
+
+# ── Model (same as source) ────────────────────────────────────────
+num_classes_src : 20
+num_classes_tgt : 7
+distill_temp    : 2.0
+
+backbone:
+  in_dim      : 4
+  out_dim     : 64
+  enc_dims    : [64, 128, 256, 512]
+  num_heads   : 8
+  window_size : 32
+  grid_sizes  : [0.1, 0.2, 0.4, 0.8]
+
+rule_extractor:
+  node_in_dim : 17
+  edge_in_dim : 5
+  hidden_dim  : 128
+  rule_emb_dim: 256
+  num_rules   : 16
+  num_heads   : 4
+
+# ── Distillation Training ─────────────────────────────────────────
+epochs        : 50
+batch_size    : 4
+lr_extractor  : 1.0e-4
+lr_backbone   : 1.0e-5
+weight_decay  : 1.0e-4
+save_every    : 10
+
+# Curriculum learning phase boundaries (epoch numbers)
+phase2_start  : 11
+phase3_start  : 31
+
+# ── Output ────────────────────────────────────────────────────────
+out_dir       : experiments/distill

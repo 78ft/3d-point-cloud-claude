@@ -1,0 +1,45 @@
+# configs/grdt_source.yaml
+# ─────────────────────────────────────────────────────────────────
+# Stage 1: Supervised training on SemanticKITTI (source domain)
+# ─────────────────────────────────────────────────────────────────
+
+# ── Datasets ──────────────────────────────────────────────────────
+source_dataset:
+  name       : semantickitti
+  root       : /data/SemanticKITTI/dataset/sequences
+  voxel_size : 0.05
+  max_points : 120000
+  augment    : true
+  return_sp  : true          # requires offline superpoint preprocessing
+
+# ── Model ─────────────────────────────────────────────────────────
+num_classes_src : 20
+num_classes_tgt : 7
+distill_temp    : 2.0
+
+backbone:
+  in_dim      : 4            # xyz + intensity
+  out_dim     : 64
+  enc_dims    : [64, 128, 256, 512]
+  num_heads   : 8
+  window_size : 32
+  grid_sizes  : [0.1, 0.2, 0.4, 0.8]
+
+rule_extractor:
+  node_in_dim : 17
+  edge_in_dim : 5
+  hidden_dim  : 128
+  rule_emb_dim: 256
+  num_rules   : 16
+  num_heads   : 4
+
+# ── Training ──────────────────────────────────────────────────────
+epochs       : 50
+batch_size   : 4
+lr_backbone  : 5.0e-5
+lr_head      : 1.0e-4
+weight_decay : 1.0e-4
+save_every   : 10
+
+# ── Output ────────────────────────────────────────────────────────
+out_dir      : experiments/source
